@@ -19,8 +19,6 @@ jobs:
           ref: 9986d5bc3e6ccc69f4c8f717070044b0c3e177ac
           persist-credentials: false
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10.33.0
       - uses: actions/setup-node@v4
         with:
           node-version: 22.16.0
