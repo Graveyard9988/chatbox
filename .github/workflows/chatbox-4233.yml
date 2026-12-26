@@ -1,0 +1,31 @@
+name: Chatbox PR 4233 build
+on:
+  push:
+    branches: [ci/chatbox-4233-build]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GOMEMLIMIT: 512MiB
+      GOMAXPROCS: '2'
+      RAYON_NUM_THREADS: '2'
+      npm_config_node_options: --max-old-space-size=8192
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9986d5bc3e6ccc69f4c8f717070044b0c3e177ac
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+          cache: pnpm
+      - run: free -h && git rev-parse HEAD && pnpm install --frozen-lockfile --ignore-scripts
+      - run: /usr/bin/time -v pnpm build
+      - run: test -s release/app/dist/renderer/index.html && du -sh release/app/dist/*
+      - run: pnpm exec vitest run src/renderer/components/{Markdown,chat/Message,chat/Message.avatar-layout,chat/Message.action-bar}.test.tsx --maxWorkers=2
