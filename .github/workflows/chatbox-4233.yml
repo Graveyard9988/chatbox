@@ -1,11 +1,13 @@
 name: Chatbox PR 4233 build
 on:
-  push:
-    branches: [ci/chatbox-4233-build]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'ci/chatbox-4233-build'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
